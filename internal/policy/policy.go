@@ -41,7 +41,7 @@ func LoadPolicy(ctx context.Context, policy string, ac ArchivistaClienter) (dsse
 	filePolicy, err := os.Open(policy)
 	if err != nil {
 		log.Debug("failed to open policy file: ", policy)
-		if ac == nil || reflect.ValueOf(ac).IsNil() {
+		if isNilClient(ac) {
 			log.Debug("archivista client is nil; cannot fetch policy from archivista")
 			return policyEnvelope, fmt.Errorf("failed to open file to sign: %w", err)
 		} else {
@@ -67,4 +67,17 @@ func LoadPolicy(ctx context.Context, policy string, ac ArchivistaClienter) (dsse
 	}
 
 	return policyEnvelope, nil
+}
+
+func isNilClient(ac ArchivistaClienter) bool {
+	if ac == nil {
+		return true
+	}
+	v := reflect.ValueOf(ac)
+	switch v.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
+		return v.IsNil()
+	default:
+		return false
+	}
 }
